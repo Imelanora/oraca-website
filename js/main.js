@@ -454,7 +454,7 @@ document.querySelectorAll('.year').forEach((el) => { el.textContent = new Date()
 
     const lines = items.map((it) => `– ${it.label}`).join('\n') + (care ? '\n– Pflege-Abo (25 € / Monat, mind. 6 Monate)' : '\n– Spätere Änderungen nach Absprache');
     const text = `Hallo Melanie,\n\nich interessiere mich für eine Webseite. Meine Auswahl aus dem Preisrechner:\n${lines}\n\nGeschätzter Preis: ca. ${fmt(total)} €\n\n`;
-    send.href = `kontakt.html?thema=Webseite&anfrage=${encodeURIComponent(text)}`;
+    document.querySelectorAll('.calc-send').forEach((el) => { el.href = `kontakt.html?thema=Webseite&anfrage=${encodeURIComponent(text)}`; });
   }
   // Speisekarte: entweder vorhandene übernehmen oder neu gestalten
   form.addEventListener('change', (e) => {
@@ -463,6 +463,32 @@ document.querySelectorAll('.year').forEach((el) => { el.textContent = new Date()
     update();
   });
   update();
+
+  // Schritt für Schritt durch den Rechner
+  const czSteps = [...form.querySelectorAll('.cz-step')];
+  if (czSteps.length) {
+    const tabs = [...form.querySelectorAll('.cz-steps button')];
+    const back = form.querySelector('.cz-back'), next = form.querySelector('.cz-next'), fin = form.querySelector('.cz-finish');
+    const wrap = form.closest('.cz');
+    let cur = 0;
+    const go = (i, scroll) => {
+      cur = Math.max(0, Math.min(czSteps.length - 1, i));
+      czSteps.forEach((st, k) => st.classList.toggle('active', k === cur));
+      tabs.forEach((tb, k) => {
+        tb.classList.toggle('on', k === cur);
+        tb.classList.toggle('done', k < cur);
+        if (k === cur) tb.setAttribute('aria-current', 'step'); else tb.removeAttribute('aria-current');
+      });
+      back.hidden = cur === 0;
+      next.hidden = cur === czSteps.length - 1;
+      fin.hidden = cur !== czSteps.length - 1;
+      if (scroll && wrap.getBoundingClientRect().top < 0) wrap.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    };
+    tabs.forEach((tb, k) => tb.addEventListener('click', () => go(k, true)));
+    back.addEventListener('click', () => go(cur - 1, true));
+    next.addEventListener('click', () => go(cur + 1, true));
+    go(0, false);
+  }
 
   // Mobil: kleine Leiste mit dem aktuellen Preis, solange die Auswahl sichtbar ist
   const bar = document.querySelector('.calc-bar');
