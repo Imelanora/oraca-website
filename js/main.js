@@ -264,77 +264,123 @@ const rand01 = () => (Math.random() > 0.5 ? '1' : '0');
   if (h in map) select(map[h]);
 })();
 
-/* ---------------- 8. Kontaktformular ---------------- */
+/* ---------------- 8. Kontakt: Anfrage Schritt für Schritt ---------------- */
 (function () {
   const form = document.getElementById('contact-form');
   if (!form) return;
-  const sel = form.querySelector('select[name="interesse"]');
-  const thema = new URLSearchParams(location.search).get('thema');
-  if (thema && [...sel.options].some((o) => o.text === thema)) sel.value = thema;
-  const anfrage = new URLSearchParams(location.search).get('anfrage');
-  const msg = form.querySelector('textarea[name="nachricht"]');
-  if (anfrage && msg && !msg.value) msg.value = anfrage.slice(0, 2000);
-
+  const steps = [...form.querySelectorAll('.wz-step')];
   const status = form.querySelector('.form-status');
+  const back = form.querySelector('.wz-back');
+  const next = form.querySelector('.wz-next');
+  const send = form.querySelector('.wz-send');
+  const bar = form.querySelector('.wz-bar span');
+  const no = document.getElementById('wz-no');
+  const BIN = ['001', '010', '011', '100'];
+  let cur = 0;
+
+  const val = (n) => String(new FormData(form).get(n) || '').trim();
+  const themen = () => [...form.querySelectorAll('input[name="interesse"]:checked')].map((c) => c.value);
+  const fail = (msg, el) => { status.classList.add('error'); status.textContent = msg; if (el) el.focus(); return false; };
+
+  function show(i, focus) {
+    cur = i;
+    steps.forEach((s, k) => s.classList.toggle('active', k === i));
+    back.hidden = i === 0;
+    next.hidden = i === steps.length - 1;
+    send.hidden = i !== steps.length - 1;
+    no.textContent = BIN[i];
+    bar.style.width = `${((i + 1) / steps.length) * 100}%`;
+    status.classList.remove('error'); status.textContent = '';
+    if (i === 3) {
+      const how = val('antwort');
+      form.querySelector('[data-opt="email"]').textContent = how === 'E-Mail' ? '' : '(optional)';
+      form.querySelector('[data-opt="telefon"]').textContent = how === 'E-Mail' ? '(optional)' : '';
+    }
+    if (focus) {
+      const el = steps[i].querySelector('textarea, input[type="text"], input:not([type="hidden"]):not(.hp)');
+      if (el) el.focus({ preventScroll: true });
+    }
+  }
+
+  function valid(i) {
+    status.classList.remove('error'); status.textContent = '';
+    if (i === 0 && !themen().length) return fail('Bitte wählen Sie mindestens eine Leistung aus.');
+    if (i === 2 && !val('antwort')) return fail('Bitte wählen Sie aus, wie ich mich melden darf.');
+    if (i === 3) {
+      const how = val('antwort'), mail = form.querySelector('input[name="email"]'), tel = form.querySelector('input[name="telefon"]');
+      if (!val('name')) return fail('Bitte geben Sie Ihren Namen an.', form.querySelector('input[name="name"]'));
+      if (how === 'E-Mail' && !val('email')) return fail('Für eine Antwort per E-Mail brauche ich bitte Ihre E-Mail-Adresse.', mail);
+      if (val('email') && !mail.checkValidity()) return fail('Bitte prüfen Sie Ihre E-Mail-Adresse.', mail);
+      if (how !== 'E-Mail' && !val('telefon')) return fail(`Für eine Antwort per ${how} brauche ich bitte Ihre Telefonnummer.`, tel);
+      if (!form.querySelector('input[name="datenschutz"]').checked) return fail('Bitte bestätigen Sie noch die Datenschutzerklärung.');
+    }
+    return true;
+  }
+
+  next.addEventListener('click', () => { if (valid(cur)) show(cur + 1, true); });
+  back.addEventListener('click', () => show(cur - 1, true));
+  // Bei „Wie darf ich mich melden?“ geht es nach der Auswahl direkt weiter
+  form.querySelectorAll('input[name="antwort"]').forEach((r) => r.addEventListener('change', () => setTimeout(() => { if (cur === 2) show(3, true); }, 260)));
+  form.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'BUTTON' || e.target.tagName === 'A') return;
+    if (cur < steps.length - 1) { e.preventDefault(); next.click(); }
+  });
+
+  // Aus dem Preisrechner oder von einem „Anfragen“-Knopf: Thema und Auswahl übernehmen
+  const params = new URLSearchParams(location.search);
+  const thema = params.get('thema');
+  const pre = thema && form.querySelector(`input[name="interesse"][value="${CSS.escape(thema)}"]`);
+  if (pre) pre.checked = true;
+  const anfrage = params.get('anfrage');
+  if (anfrage) form.querySelector('textarea[name="nachricht"]').value = anfrage.slice(0, 2000);
+  show(pre ? 1 : 0, false);
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    status.classList.remove('error');
-    if (!form.checkValidity()) {
-      status.classList.add('error');
-      status.textContent = 'Bitte Name, E-Mail und Nachricht ausfüllen und den Datenschutz bestätigen.';
-      const first = form.querySelector(':invalid');
-      if (first) first.focus();
-      return;
-    }
-    const d = new FormData(form);
-    if (d.get('antwort') !== 'E-Mail' && !String(d.get('telefon') || '').trim()) {
-      status.classList.add('error');
-      status.textContent = `Für eine Antwort per ${d.get('antwort')} brauche ich bitte Ihre Telefonnummer.`;
-      form.querySelector('input[name="telefon"]').focus();
-      return;
-    }
-    const subject = `Anfrage: ${d.get('interesse')} – ${d.get('name')}`;
-    const body = `Name: ${d.get('name')}\nE-Mail: ${d.get('email')}\nTelefon: ${d.get('telefon') || '–'}\nAntwort per: ${d.get('antwort')}\nThema: ${d.get('interesse')}\n\n${d.get('nachricht')}`;
+    for (let i = 0; i < steps.length; i++) if (!valid(i)) { if (i !== cur) { const m = status.textContent; show(i, true); fail(m); } return; }
+    const thema = themen().join(', ');
+    const subject = `Anfrage: ${thema} – ${val('name')}`;
+    const body = `Name: ${val('name')}\nE-Mail: ${val('email') || '–'}\nTelefon: ${val('telefon') || '–'}\nAntwort per: ${val('antwort')}\nThema: ${thema}\n\n${val('nachricht') || '(keine Nachricht)'}`;
 
-    // Solange noch kein Formular-Schlüssel eingetragen ist: wie bisher über das E-Mail-Programm
+    // Ohne Formular-Schlüssel: Ausweichweg über das E-Mail-Programm
     if (!FORM_ACCESS_KEY) {
       location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       status.textContent = 'Ihr E-Mail-Programm öffnet sich – bitte dort absenden. Danke!';
       return;
     }
 
-    // Direkt versenden – ohne E-Mail-Programm
-    const btn = form.querySelector('button[type="submit"]');
-    btn.disabled = true;
+    send.disabled = true; back.disabled = true;
     status.textContent = 'Wird gesendet …';
+    const payload = {
+      access_key: FORM_ACCESS_KEY,
+      subject,
+      from_name: 'ORACA Webseite',
+      name: val('name'),
+      telefon: val('telefon') || '–',
+      antwort_per: val('antwort'),
+      thema,
+      nachricht: val('nachricht') || '(keine Nachricht)',
+      botcheck: val('botcheck'),
+    };
+    if (val('email')) { payload.email = val('email'); payload.replyto = val('email'); }
     fetch('https://api.web3forms.com/submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        access_key: FORM_ACCESS_KEY,
-        subject,
-        from_name: 'ORACA Webseite',
-        name: d.get('name'),
-        email: d.get('email'),
-        telefon: d.get('telefon') || '–',
-        antwort_per: d.get('antwort'),
-        replyto: d.get('email'),
-        thema: d.get('interesse'),
-        nachricht: d.get('nachricht'),
-        botcheck: d.get('botcheck') || '',
-      }),
+      body: JSON.stringify(payload),
     })
       .then((r) => r.json().then((j) => ({ ok: r.ok && j.success })))
       .then(({ ok }) => {
         if (!ok) throw new Error('send failed');
-        form.reset();
-        status.textContent = '✓ Vielen Dank! Ihre Anfrage ist angekommen – ich melde mich schnellstmöglich bei Ihnen.';
+        const how = val('antwort');
+        document.getElementById('wz-done-how').textContent = how === 'E-Mail' ? ' per E-Mail' : how === 'Telefon' ? ' telefonisch' : ' per WhatsApp';
+        form.classList.add('sent');
+        form.querySelector('.wz-done').hidden = false;
+        status.textContent = '';
       })
       .catch(() => {
-        status.classList.add('error');
-        status.textContent = `Das hat leider nicht geklappt. Bitte schreiben Sie mir direkt an ${CONTACT_EMAIL} oder per WhatsApp.`;
+        fail(`Das hat leider nicht geklappt. Bitte schreiben Sie mir direkt an ${CONTACT_EMAIL} oder per WhatsApp.`);
       })
-      .finally(() => { btn.disabled = false; });
+      .finally(() => { send.disabled = false; back.disabled = false; });
   });
 })();
 

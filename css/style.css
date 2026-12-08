@@ -710,3 +710,56 @@ body:has(.wa-btn) .site-footer { padding-bottom: 110px; }
   .hero-eyebrow span:last-child { display: block; }
   .scroll-cue { display: none; }
 }
+
+
+/* ---------- Kontakt: Anfrage Schritt für Schritt ---------- */
+.wizard { padding: 34px 38px 34px; min-height: 520px; display: flex; }
+.wizard .contact-form { display: flex; flex-direction: column; gap: 0; width: 100%; }
+.wz-head { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+.wz-count { font: 500 12px var(--mono); letter-spacing: .14em; color: var(--muted); white-space: nowrap; }
+.wz-count b { color: var(--mint-d); font-weight: 500; }
+.wz-bar { flex: 1; height: 4px; border-radius: 4px; background: var(--paper-2); overflow: hidden; }
+.wz-bar span { display: block; height: 100%; width: 25%; border-radius: 4px; background: linear-gradient(90deg, var(--mint), var(--dusk)); transition: width .5s var(--ease); }
+.wz-step { display: none; border: 0; margin: 0; padding: 0; min-width: 0; }
+.wz-step.active { display: grid; gap: 16px; animation: wzIn .45s var(--ease); }
+@keyframes wzIn { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+.wz-step legend { padding: 0; font-size: clamp(24px, 2.6vw, 30px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; color: var(--ink); }
+.wz-sub { margin: -6px 0 6px; font-size: 15px; color: var(--muted); }
+.wz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.wz-opts-3 { grid-template-columns: 1fr; }
+.wizard .wz-opt {
+  position: relative; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 16px 18px; border-radius: 16px;
+  background: var(--paper); border: 1.5px solid var(--line); cursor: pointer;
+  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .2s var(--ease);
+}
+.wz-opt:hover { border-color: #C9C5E2; transform: translateY(-2px); }
+.wz-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.wz-opt b { grid-column: 1; font-size: 16px; font-weight: 600; color: var(--ink); }
+.wz-opt small { grid-column: 1; font-size: 13px; color: var(--muted); line-height: 1.4; }
+.wz-box { grid-column: 2; grid-row: 1 / span 2; width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid #C9C5E2; background: #fff; transition: background .2s ease, border-color .2s ease; }
+.wz-opt input[type="radio"] ~ .wz-box { border-radius: 50%; }
+.wz-opt:has(input:checked) { border-color: var(--ink); background: #fff; box-shadow: 0 12px 26px rgba(18, 19, 58, .08); }
+.wz-opt:has(input:checked) .wz-box { border-color: var(--mint); background: var(--mint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%2312133A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat; }
+.wz-opt:has(input:focus-visible) { outline: 3px solid var(--mint); outline-offset: 3px; }
+.wizard .form-status { margin-top: 14px; }
+.wz-nav { margin-top: auto; padding-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.wz-nav .btn { margin-left: auto; border: 0; }
+.wz-back { border: 0; background: none; cursor: pointer; font: 600 15px var(--font); color: var(--muted); padding: 12px 6px; min-height: 44px; }
+.wz-back:hover { color: var(--ink); }
+.wz-back[hidden], .wz-next[hidden], .wz-send[hidden] { display: none; }
+.wz-done { margin: auto 0; text-align: center; display: grid; gap: 14px; justify-items: center; animation: wzIn .5s var(--ease); }
+.wz-done[hidden] { display: none; }
+.wz-done p { color: var(--muted); max-width: 360px; }
+.wz-check { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--mint); color: var(--ink); font-size: 30px; font-weight: 700; box-shadow: 0 0 0 10px rgba(45, 225, 194, .18); }
+.contact-form.sent .wz-head, .contact-form.sent .wz-step, .contact-form.sent .wz-nav, .contact-form.sent .form-status { display: none; }
+@media (max-width: 760px) {
+  .wizard { padding: 26px 20px; min-height: 480px; }
+  .wz-opts { grid-template-columns: 1fr; }
+}
+.wz-sub { margin: 0 0 4px; }
+@media (max-width: 760px) {
+  .page-kontakt .wa-btn { display: none; } /* WhatsApp-Link steht auf dieser Seite schon bei den Kontaktdaten */
+  body.page-kontakt:has(.wa-btn) .site-footer { padding-bottom: 40px; }
+  .wz-nav .btn { flex: 1; margin-left: 0; }
+  .wz-back:not([hidden]) + .btn, .wz-back:not([hidden]) ~ .btn { flex: 1; }
+}

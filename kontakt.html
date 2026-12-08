@@ -21,10 +21,10 @@
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="img/icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="css/fonts.css?v=28">
-  <link rel="stylesheet" href="css/style.css?v=28">
+  <link rel="stylesheet" href="css/fonts.css?v=30">
+  <link rel="stylesheet" href="css/style.css?v=30">
 </head>
-<body>
+<body class="page-kontakt">
   <a class="skip-link" href="#main">Zum Inhalt springen</a>
   <header class="site-header">
     <div class="container header-inner">
@@ -58,28 +58,64 @@
             <li><span>R</span>Aus Oberhausen – vor Ort in ganz NRW</li>
           </ul>
         </div>
-        <div class="form-card reveal d1">
-          <h2>Anfrage senden</h2>
-          <p>Kurz ausfüllen – den Rest besprechen wir persönlich.</p>
+        <div class="form-card wizard reveal d1">
           <form class="contact-form" id="contact-form" novalidate>
-            <div class="row2">
-              <label><span class="f-label">Name</span><input type="text" name="name" autocomplete="name" required></label>
-              <label><span class="f-label">E-Mail</span><input type="email" name="email" autocomplete="email" required></label>
+            <div class="wz-head">
+              <span class="wz-count"><b id="wz-no">001</b> / 100</span>
+              <div class="wz-bar" aria-hidden="true"><span></span></div>
             </div>
-            <div class="row2">
-              <label><span class="f-label">Telefon <em>(optional)</em></span><input type="tel" name="telefon" autocomplete="tel" inputmode="tel" placeholder="für Rückruf oder WhatsApp"></label>
-              <label><span class="f-label">Antwort am liebsten per</span>
-                <select name="antwort"><option>E-Mail</option><option>Telefon</option><option>WhatsApp</option></select>
-              </label>
-            </div>
-            <label><span class="f-label">Thema</span>
-              <select name="interesse"><option>Webseite</option><option>Kassen-Service</option><option>Grafikdesign</option><option>Mehreres</option></select>
-            </label>
-            <label><span class="f-label">Nachricht</span><textarea name="nachricht" rows="5" required></textarea></label>
-            <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <label class="check"><input type="checkbox" name="datenschutz" required><span>Ich habe die <a href="datenschutz.html">Datenschutzerklärung</a> gelesen und bin einverstanden.</span></label>
-            <button type="submit" class="btn btn-dark btn-lg">Anfrage senden <span class="arr" aria-hidden="true">→</span></button>
+
+            <fieldset class="wz-step active" data-step="1">
+              <legend>Was brauchen Sie?</legend>
+              <p class="wz-sub">Einfach antippen – auch mehrere sind möglich.</p>
+              <div class="wz-opts">
+                <label class="wz-opt"><input type="checkbox" name="interesse" value="Webseite"><span class="wz-box" aria-hidden="true"></span><b>Webseite</b><small>Neu erstellen oder überarbeiten</small></label>
+                <label class="wz-opt"><input type="checkbox" name="interesse" value="Kassen-Service"><span class="wz-box" aria-hidden="true"></span><b>Kassen-Service</b><small>Preise, Artikel oder Tasten ändern</small></label>
+                <label class="wz-opt"><input type="checkbox" name="interesse" value="Grafikdesign"><span class="wz-box" aria-hidden="true"></span><b>Grafikdesign</b><small>Logo, Flyer oder Speisekarte</small></label>
+                <label class="wz-opt"><input type="checkbox" name="interesse" value="Noch unsicher"><span class="wz-box" aria-hidden="true"></span><b>Ich bin noch unsicher</b><small>Wir finden es gemeinsam heraus</small></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="wz-step" data-step="2">
+              <legend>Worum geht es genau?</legend>
+              <p class="wz-sub">Ein paar Stichworte reichen – Sie können diesen Schritt auch überspringen.</p>
+              <label><span class="f-label">Ihre Nachricht <em>(optional)</em></span><textarea name="nachricht" rows="6" placeholder="z. B. neue Webseite für mein Café mit Speisekarte"></textarea></label>
+            </fieldset>
+
+            <fieldset class="wz-step" data-step="3">
+              <legend>Wie darf ich mich bei Ihnen melden?</legend>
+              <p class="wz-sub">So, wie es für Sie am bequemsten ist.</p>
+              <div class="wz-opts wz-opts-3">
+                <label class="wz-opt"><input type="radio" name="antwort" value="E-Mail"><span class="wz-box" aria-hidden="true"></span><b>E-Mail</b><small>Antwort schriftlich</small></label>
+                <label class="wz-opt"><input type="radio" name="antwort" value="Telefon"><span class="wz-box" aria-hidden="true"></span><b>Telefon</b><small>Ich rufe Sie an</small></label>
+                <label class="wz-opt"><input type="radio" name="antwort" value="WhatsApp"><span class="wz-box" aria-hidden="true"></span><b>WhatsApp</b><small>Schnell &amp; unkompliziert</small></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="wz-step" data-step="4">
+              <legend>Wie erreiche ich Sie?</legend>
+              <p class="wz-sub" id="wz-reach">Fast geschafft – nur noch Ihre Kontaktdaten.</p>
+              <label><span class="f-label">Name</span><input type="text" name="name" autocomplete="name"></label>
+              <div class="row2">
+                <label><span class="f-label">E-Mail <em data-opt="email"></em></span><input type="email" name="email" autocomplete="email"></label>
+                <label><span class="f-label">Telefon <em data-opt="telefon"></em></span><input type="tel" name="telefon" autocomplete="tel" inputmode="tel"></label>
+              </div>
+              <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <label class="check"><input type="checkbox" name="datenschutz"><span>Ich habe die <a href="datenschutz.html">Datenschutzerklärung</a> gelesen und bin einverstanden.</span></label>
+            </fieldset>
+
             <p class="form-status" role="status" aria-live="polite"></p>
+            <div class="wz-nav">
+              <button type="button" class="wz-back" hidden><span aria-hidden="true">←</span> Zurück</button>
+              <button type="button" class="btn btn-dark btn-lg wz-next">Weiter <span class="arr" aria-hidden="true">→</span></button>
+              <button type="submit" class="btn btn-dark btn-lg wz-send" hidden>Anfrage senden <span class="arr" aria-hidden="true">→</span></button>
+            </div>
+
+            <div class="wz-done" hidden>
+              <span class="wz-check" aria-hidden="true">✓</span>
+              <h2>Vielen Dank!</h2>
+              <p>Ihre Anfrage ist angekommen. Ich melde mich schnellstmöglich bei Ihnen<span id="wz-done-how"></span>.</p>
+            </div>
           </form>
         </div>
       </div>
@@ -130,6 +166,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=28"></script>
+  <script src="js/main.js?v=30"></script>
 </body>
 </html>
